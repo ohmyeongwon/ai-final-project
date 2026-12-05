@@ -70,6 +70,23 @@ def 표_찍기(제목, 표, 단위):
     for 분류 in sorted(표, key=lambda k: -표[k]):
         print("  %-12s %10s %s" % (분류, format(표[분류], ","), 단위))
 
+def 월별(남김):
+    결과 = {}
+    for 날짜, 분류, 값 in 남김:
+        달 = 날짜[:7]
+        결과[달] = 결과.get(달, 0) + 값
+    return 결과
+
+def 주별(남김):
+    from datetime import date, timedelta
+
+    결과 = {}
+    for 날짜, 분류, 값 in 남김:
+        날짜값 = date.fromisoformat(날짜)
+        월요일 = 날짜값 - timedelta(days=날짜값.weekday())
+        주 = 월요일.isoformat()
+        결과[주] = 결과.get(주, 0) + 값
+    return 결과
 
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계·건수·최댓값과 전체 평균을 화면에 찍는다."""
@@ -87,6 +104,10 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: %.1f %s" % (전체합 / len(남김), 단위))
     else:
         print("전체 평균: 분석할 행이 없습니다")
+
+    표_찍기("월별 합계", 월별(남김), 단위)
+    표_찍기("주별 합계", 주별(남김), 단위)
+
 
 def main():
     설정 = config.설정()
